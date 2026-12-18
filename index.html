@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Telemetría y Diagnóstico Satelital - Estancia La Maya</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            /* Azul oscuro tecnológico */
+            --accent-color: #27ae60;
+            /* Verde agro */
+            --bg-color: #f4f6f7;
+            --text-color: #333;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .carousel-container {
+            width: 95%;
+            max-width: 1200px;
+            height: 85vh;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+            display: flex;
+            pointer-events: none;
+        }
+
+        .slide.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* Layout de dos columnas para las diapositivas */
+        .slide-content {
+            display: flex;
+            width: 100%;
+            height: 100%;
+        }
+
+        .image-half {
+            flex: 1;
+            background-color: #eef2f3;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 30px;
+            border-right: 1px solid #ddd;
+        }
+
+        .image-half img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .text-half {
+            flex: 1;
+            padding: 50px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            overflow-y: auto;
+        }
+
+        h2 {
+            color: var(--primary-color);
+            font-size: 2em;
+            margin-bottom: 20px;
+            border-bottom: 3px solid var(--accent-color);
+            padding-bottom: 10px;
+            display: inline-block;
+        }
+
+        ul {
+            list-style-type: none;
+            font-size: 1.15em;
+            line-height: 1.6;
+        }
+
+        li {
+            margin-bottom: 15px;
+            position: relative;
+            padding-left: 25px;
+        }
+
+        /* li::before {
+            content: "🌱";
+            position: absolute;
+            left: 0;
+            top: 2px;
+        } */
+
+        li::before {
+            content: "•";
+            color: var(--accent-color);
+            /* Le pone el color verde de tu proyecto */
+            font-size: 1.5em;
+            /* Hace el punto un poquito más grande */
+            position: absolute;
+            left: 0;
+            top: -2px;
+            /* Ajusta la altura para que quede alineado con el texto */
+            font-weight: bold;
+        }
+
+        .highlight {
+            color: var(--accent-color);
+            font-weight: bold;
+        }
+
+        /* ESTILOS ESPECÍFICOS PARA LA PORTADA */
+        .cover-slide {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            padding: 40px;
+        }
+
+        .cover-slide h1 {
+            font-size: 3.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .cover-slide h2 {
+            color: #ecf0f1;
+            border: none;
+            font-size: 1.5em;
+            font-weight: normal;
+            margin-bottom: 40px;
+        }
+
+        .institutional-info {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px 40px;
+            border-radius: 10px;
+            font-size: 1.1em;
+            line-height: 1.8;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .ispc-logo {
+            position: absolute;
+            top: 30px;
+            left: 30px;
+            /*right: 30px;*/
+            width: 120px;
+            height: auto;
+        }
+
+        .inline-graph {
+            width: 100%;
+            max-width: 200px;
+            /* Antes era 350px, ahora es más chica */
+            height: auto;
+            margin: 5px 0;
+            /* Menos margen para ahorrar espacio */
+            display: block;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+            border: 1px solid #ddd;
+        }
+
+        /* CONTROLES DEL CARRUSEL */
+        .controls {
+            position: absolute;
+            bottom: 20px;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            padding: 0 30px;
+            pointer-events: none;
+        }
+
+        .btn {
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 1.1em;
+            border-radius: 30px;
+            cursor: pointer;
+            pointer-events: auto;
+            transition: background 0.3s, transform 0.1s;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn:hover {
+            background-color: #219150;
+            transform: scale(1.05);
+        }
+
+        .btn:disabled {
+            background-color: #bdc3c7;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .indicators {
+            position: absolute;
+            bottom: 25px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 10px;
+        }
+
+        .dot {
+            width: 12px;
+            height: 12px;
+            background-color: #bdc3c7;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .dot.active {
+            background-color: var(--accent-color);
+            transform: scale(1.2);
+        }
+
+        .image-half video {
+            width: 100%;
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            /* Hace que el video mantenga su proporción sin recortarse */
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            background-color: #000;
+            /* Fondo negro por si el video tiene otro formato */
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .slide-content {
+                flex-direction: column;
+            }
+
+            .image-half {
+                flex: 0 0 40%;
+                border-right: none;
+                border-bottom: 1px solid #ddd;
+                padding: 15px;
+            }
+
+            .text-half {
+                flex: 1;
+                padding: 30px;
+            }
+
+            .cover-slide h1 {
+                font-size: 2.2em;
+            }
+
+            .cover-slide h2 {
+                font-size: 1.2em;
+            }
+
+            .ispc-logo {
+                width: 80px;
+                top: 15px;
+                right: 15px;
+            }
+
+            ul {
+                font-size: 1em;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="carousel-container">
+
+        <!-- SLIDE 1: PORTADA -->
+        <div class="slide active cover-slide">
+            <img src="img/ispc_logo.png" alt="Logo ISPC" class="ispc-logo">
+            <h1>Telemetría y Diagnóstico Satelital Multidimensional</h1>
+
+            <div class="institutional-info">
+                <strong>Instituto Superior Politécnico Córdoba (ISPC)</strong><br>
+                Tecnicatura Superior en Nuevas Tecnologías Aplicadas al Agro<br>
+                Espacio Curricular: Práctica Profesionalizante I (Cohorte 2025)<br>
+                <br>
+                <strong>Docente:</strong> Miguel Rodríguez Maiztegui<br>
+                <strong>Estudiantes:</strong> Valentina González y Fabiana Fontana
+            </div>
+        </div>
+
+        <!-- SLIDE 2: INTRODUCCIÓN Y OBJETIVOS -->
+        <div class="slide">
+            <div class="slide-content">
+                <div class="image-half">
+                    <img src="img/sonda_satelite.png" alt="Sonda y Satélite SAOCOM">
+                </div>
+                <div class="text-half">
+                    <h2>El Desafío: Medir el Suelo</h2>
+                    <ul>
+                        <li><strong>Objetivo General:</strong> Diseñar y validar los requerimientos agronómicos y
+                            metrológicos para un sistema de telemetría y diagnóstico satelital multidimensional</li>
+                        <li><strong>Enfoque Inter-tecnicaturas:</strong> Integración de una sonda física portátil (TSM),
+                            una aplicación
+                            móvil con geolocalización y un entorno web (TSDWYAD).</li>
+                        <li><strong>Rol de Agro (Requerimientos):</strong> Definición de variables a medir, protocolo de
+                            profundidad (0 a 10 cm) y tolerancias de precisión (±3% a ±5%)</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 3: CALIBRACIÓN Y MÉTODO GRAVIMÉTRICO -->
+        <div class="slide">
+            <div class="slide-content">
+                <div class="image-half">
+                    <img src="img/gravimetria.png" alt="Protocolo de Calibración Suelo SAOCOM">
+                </div>
+                <div class="text-half">
+                    <h2>Calibración y Método Patrón</h2>
+                    <ul>
+                        <li><strong>Estándar CONAE:</strong> Muestreo con recipiente patrón de 100 cm3 de suelo intacto.
+                        </li>
+                        <li><strong>Método Gravimétrico:</strong> Pesaje inicial y secado en horno a 105°C por 24 horas
+                            para determinar el agua retenida en el espacio poroso.</li>
+                        <li><strong>Resultados de la Prueba:</strong> Determinación de la humedad gravimétrica y su
+                            conversión a Humedad Volumétrica (Hv), el valor real de referencia para la sonda.</li>
+                        <li><strong>Validación (Campo):</strong> La sonda debe medir siempre a la misma profundidad
+                            (inserción de 0 a 10 cm) para que su lectura sea comparable con el patrón de laboratorio.
+                            Además, establece el límite físico: lecturas superiores al 50% se descartan como outliers
+                            por anegamiento.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 4: HARDWARE Y VALIDACIÓN CE -->
+        <div class="slide">
+            <div class="slide-content">
+                <div class="image-half">
+                    <img src="img/CE.png" alt="Prueba de concepto ESP32 y Conductividad Eléctrica">
+                </div>
+                <div class="text-half">
+                    <h2>Validación Física: ESP32 y CE</h2>
+                    <ul>
+                        <li><strong>El Problema:</strong> Las sales en el suelo generan presión osmótica y estrés
+                            hídrico en las raíces.</li>
+                        <li><strong>La Prueba de Concepto:</strong> Usamos un ESP32 para medir Conductividad Eléctrica
+                            (CE).</li>
+                        <li><strong>Agua Limpia:</strong> Sin conductividad (LED apagado).</li>
+                        <li><strong>Agua con Sal:</strong> Los iones cierran el circuito y <span class="highlight">el
+                                LED se enciende</span> de inmediato.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 5: RADIOGRAFÍA AGRONÓMICA (IDECOR) -->
+        <div class="slide">
+            <div class="slide-content">
+                <div class="image-half">
+                    <img src="img/idecor.png" alt="Radiografía Agronómica IDECOR">
+                </div>
+                <div class="text-half">
+                    <h2>Radiografía Agronómica (IDECOR)</h2>
+                    <ul>
+                        <li>Automatización en Python vía WFS para obtener la caracterización del lote.</li>
+                        <li><strong>Suelos de Alta Aptitud:</strong> Unidades MB, MB1, MB8 y MB6.</li>
+                        <li><strong>Índice de Productividad (IP):</strong> Excelente, entre 75 y 90.</li>
+                        <li>Textura franco limosa, bien drenado, profundo (>120 cm).</li>
+                        <li><span class="highlight">No salino y No sódico</span>: condiciones óptimas para el cultivo.
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 6: ANÁLISIS SATELITAL GEE -->
+        <div class="slide">
+            <div class="slide-content">
+                <div class="image-half">
+                    <img src="img/gee.png" alt="Google Earth Engine Sentinel-2">
+                </div>
+                <div class="text-half">
+                    <h2>Análisis Satelital (Sentinel-2)</h2>
+                    <ul>
+                        <li>Procesamiento en <strong>Google Earth Engine</strong> y <strong>QGIS</strong> de la campaña
+                            2025/2026.</li>
+                        <li>Filtro de nubosidad (menor al 10%).</li>
+                        <li>Cálculo de índices clave: <strong>NDVI</strong> (vigor de biomasa), <strong>NDWI</strong>
+                            (contenido hídrico).</li>
+                        <li>El objetivo es correlacionar la respuesta espectral con los datos reales del suelo.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 7:  Fuentes de Datos Complementarias-->
+        <div class="slide">
+            <div class="slide-content">
+                <div class="image-half">
+                    <img src="img/monitoreo.gif" alt="Lámina Cartográfica Monitoreo La Maya">
+                </div>
+                <!-- Le agregamos un estilo en línea al text-half para que el texto sea más compacto -->
+                <div class="text-half" style="padding: 30px;">
+                    <h2 style="font-size: 1.8em; margin-bottom: 10px;">Fuentes de Datos Complementarias</h2>
+                    <ul style="font-size: 1em; line-height: 1.4;">
+                        <li style="margin-bottom: 5px;">
+                            <strong>Septiembre 2025 (Barbecho):</strong> El satélite muestra un lote marrón, pero los
+                            sensores de suelo registran el <span class="highlight">pico máximo de humedad (35%)</span>.
+                            Es la recarga previa a la siembra.
+                            <!-- ACÁ VA LA IMAGEN 1 -->
+                            <br><img src="img/grafico_1.png" class="inline-graph" alt="Gráfico Humedad Septiembre">
+                        </li>
+                        <li style="margin-bottom: 5px;">
+                            <strong>Enero 2026 (Cultivo Activo):</strong> El satélite muestra el lote verde (NDVI >
+                            0.85), mientras la humedad del suelo baja al 15%.
+                            <!-- ACÁ VA LA IMAGEN 2 -->
+                            <br><img src="img/grafico_2.png" class="inline-graph" alt="Gráfico Humedad Enero">
+                        </li>
+                        <!-- <li style="margin-bottom: 0px;">
+                            <strong>Conclusión:</strong> El cultivo está consumiendo activamente el agua del suelo para
+                            crecer.
+                        </li> -->
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 8: ECOSISTEMA DIGITAL -->
+        <div class="slide">
+            <div class="slide-content">
+                <div class="image-half">
+                    <img src="img/app.png" alt="Aplicación Móvil y Dashboard">
+                </div>
+                <div class="text-half">
+                    <h2>Ecosistema Digital</h2>
+                    <ul>
+                        <li><strong>App Móvil:</strong> Recibe datos por Bluetooth de la sonda (Humedad, CE, Temp).
+                        </li>
+                        <li><strong>Geolocalización:</strong> Captura automática de coordenadas GPS en cada
+                            punzonamiento.</li>
+                        <li><strong>Dashboard Web:</strong> Mapa interactivo con sistema de alertas visuales ante
+                            valores que se salgan de los rangos agronómicos definidos.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 8: CONCLUSIÓN Y CIERRE -->
+        <div class="slide">
+            <div class="slide-content" style="background-color: #f8f9fa;">
+                <div class="text-half" style="text-align: center; align-items: center; width: 100%;">
+                    <h2 style="border: none; font-size: 2.5em; margin-bottom: 30px;">Muchas Gracias</h2>
+                    <p style="font-size: 1.3em; line-height: 1.6; max-width: 800px; margin: 0 auto 30px auto;">
+                        Este proyecto nos permitió articular el conocimiento agronómico con herramientas de electrónica
+                        y programación.
+                        <br><br>
+                        La tecnología no reemplaza al conocimiento agronómico. <strong>La sonda y la aplicación
+                            móvil</strong> son el complemento perfecto que amplía las posibilidades de análisis en el
+                        lote.
+                    </p>
+                    <!-- <div
+                        style="background: var(--accent-color); color: white; padding: 15px 40px; border-radius: 30px; font-size: 1.2em; font-weight: bold;">
+                        ¿Preguntas?
+                    </div> -->
+                </div>
+            </div>
+        </div>
+
+        <!-- CONTROLES -->
+        <div class="controls">
+            <button id="prevBtn" class="btn" onclick="changeSlide(-1)">Anterior</button>
+            <button id="nextBtn" class="btn" onclick="changeSlide(1)">Siguiente</button>
+        </div>
+
+        <!-- INDICADORES (PUNTOS) -->
+        <div class="indicators" id="indicators">
+            <!-- Se generan dinámicamente con JS -->
+        </div>
+
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const indicatorsContainer = document.getElementById('indicators');
+
+        // Generar los puntos indicadores
+        slides.forEach((_, index) => {
+            const dot = document.createElement('div');
+            dot.classList.add('dot');
+            if (index === 0) dot.classList.add('active');
+            dot.addEventListener('click', () => goToSlide(index));
+            indicatorsContainer.appendChild(dot);
+        });
+
+        const dots = document.querySelectorAll('.dot');
+
+        function goToSlide(index) {
+            if (index < 0 || index >= slides.length) return;
+
+            slides[currentSlide].classList.remove('active');
+            dots[currentSlide].classList.remove('active');
+
+            currentSlide = index;
+
+            slides[currentSlide].classList.add('active');
+            dots[currentSlide].classList.add('active');
+
+            updateButtons();
+        }
+
+        function changeSlide(direction) {
+            goToSlide(currentSlide + direction);
+        }
+
+        function updateButtons() {
+            prevBtn.disabled = currentSlide === 0;
+            nextBtn.disabled = currentSlide === slides.length - 1;
+        }
+
+        // Navegación con teclado
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') changeSlide(1);
+            if (e.key === 'ArrowLeft') changeSlide(-1);
+        });
+
+        // Inicializar estados de botones
+        updateButtons();
+    </script>
+</body>
+
+</html>
